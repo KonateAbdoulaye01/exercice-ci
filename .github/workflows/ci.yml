@@ -1,0 +1,25 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  style:                          # durée : 1 min
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: pip install ruff && ruff check .
+  tests:                          # durée : 4 min par version
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -r requirements.txt && python -m pytest
+  livrable:                       # durée : 2 min
+    needs: [style, tests]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: zip -r resasalle.zip metier donnees presentation
